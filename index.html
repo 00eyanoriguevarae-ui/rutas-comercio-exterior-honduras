@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutas del Comercio Exterior Hondureño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lámina oficial de atlas, limpia y ejecutiva
+   IDEA: el mapa político de Honduras por departamentos, con cada aduana marcada por su medio de transporte
+   PICTURE: los 18 departamentos en tonos suaves; pines con camión, barco o avión; ficha ilustrada al tocar
+   COLOUR and TYPE: mar celeste, tierra pastel; naranja terrestre, azul marítimo, granate aéreo; Saira Condensed + Manrope
+   LAYOUT: título y filtros, mapa grande enmarcado, ficha al lado, listado oficial abajo */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f7,#0c171c);--ink:light-dark(#13242b,#e8f0f2);--mute:light-dark(#5a6b72,#9db1b8);
+--card:light-dark(#ffffff,#13232a);--line:light-dark(#dfe5e7,#24363e);--T:#e8590c;--M:#1971c2;--A:#b5174f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,14px)}
+h1{font:800 clamp(34px,5vw,52px)/1.02 "Saira Condensed",sans-serif;margin:0;text-wrap:balance}
+.lead{color:var(--mute);margin:8px 0 0;max-width:64ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.chip{display:flex;align-items:center;gap:10px;min-height:50px;padding:5px 16px 5px 6px;border-radius:30px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip .n{font:800 24px/1 "Saira Condensed",sans-serif}
+.chip .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c,var(--ink));color:#fff}
+.chip .ic svg{width:26px;height:18px}
+.play{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:5px 20px}
+button:focus-visible{outline:3px solid var(--M);outline-offset:2px}
+.frame{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#cfe5ef;box-shadow:0 20px 50px rgba(19,36,43,.12)}
+#map{display:block;width:100%;height:auto;aspect-ratio:1045/610;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#map.zoomed{touch-action:none;cursor:grab}
+.dl text{font:600 13px "Saira Condensed",sans-serif;fill:#5a4f3c;opacity:.75;text-anchor:middle;pointer-events:none}
+.sl{font:600 15px "Saira Condensed",sans-serif;fill:#5b8ea3;text-anchor:middle;letter-spacing:3px}
+.cl{font:600 13px "Saira Condensed",sans-serif;fill:#8b8578;text-anchor:middle;letter-spacing:2px}
+.mk{cursor:pointer}
+.sc{transform:scale(var(--k,1))}
+.lb{font:700 11.5px Manrope,sans-serif;fill:#132329;stroke:#fff;stroke-width:3.6px;stroke-linejoin:round;paint-order:stroke}
+.halo{opacity:0}
+.mk.on .halo{opacity:.28}
+.mk.on .lb{font-size:13px}
+.mk.off{display:none}
+.nolab .lb{display:none}
+.ctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+.ctl button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(19,36,43,.15);background:rgba(255,255,255,.92);color:#13242b;font:700 18px Manrope,sans-serif;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.legend{position:absolute;left:14px;bottom:14px;background:rgba(255,255,255,.92);border-radius:14px;padding:10px 14px;font:600 13px Manrope,sans-serif;color:#13242b;display:grid;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.legend i svg{width:15px;height:10px}
+.card{position:absolute;right:68px;top:12px;width:min(380px,calc(100% - 92px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px rgba(19,36,43,.22);overflow:auto;max-height:calc(100% - 150px);display:none}
+.card.show{display:block}
+.card .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+.ent{display:grid;grid-template-columns:118px minmax(0,1fr);border-top:1px solid var(--line)}
+.ent:first-of-type{border-top:0}
+.art{background:var(--c);color:#fff;display:grid;place-items:center;min-height:118px;position:relative}
+.art svg{width:84px;height:56px;--d:var(--c)}
+.art::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;border-bottom:3px dashed rgba(255,255,255,.55)}
+.art.M::after{border-bottom-style:solid;border-bottom-width:2px;bottom:20px;box-shadow:0 6px 0 rgba(255,255,255,.35)}
+.art.A::after{display:none}
+.info{padding:12px 44px 12px 14px}
+.kind{font:700 12.5px Manrope,sans-serif;color:var(--c)}
+.info h3{font:800 24px/1.05 "Saira Condensed",sans-serif;margin:2px 0 8px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.tour{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgba(19,36,43,.92);color:#fff;border-radius:30px;padding:5px}
+.tour.show{display:flex}
+.tour button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 15px Manrope,sans-serif;cursor:pointer}
+.tour span{font:700 15px Manrope,sans-serif;min-width:72px;text-align:center;white-space:nowrap}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin-top:28px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.grp header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--c);color:#fff}
+.grp header svg{width:44px;height:29px;--d:var(--c)}
+.grp h2{font:800 23px/1 "Saira Condensed",sans-serif;margin:0}
+.grp header b{margin-left:auto;font:800 30px/1 "Saira Condensed",sans-serif}
+.row{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 16px;color:var(--ink);font:15px/1.3 Manrope,sans-serif;cursor:pointer;min-height:48px}
+.row:first-of-type{border-top:0}
+.row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.row .k{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.row small{display:block;color:var(--mute);font-size:13px}
+.row em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--c);white-space:nowrap}
+.note{color:var(--mute);font-size:14px;margin:20px 0 0;max-width:85ch}
+.hr{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px}
+.hr b{font-weight:700}.hr p{margin:2px 0}.hr .src{color:var(--mute);font-size:12px;margin-top:6px}
+.st{display:inline-flex;align-items:center;gap:6px;font:700 12.5px Manrope,sans-serif;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+.st.op{background:#d3f4df;color:#0d6b33}.st.cl{background:#fde2e1;color:#a4161a}.st.na{background:var(--line);color:var(--mute)}
+.st i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.h24{font:800 9px Manrope,sans-serif;fill:#fff}
+.row .hh{display:block;font-size:12.5px;color:var(--mute)}
+.row .hh b{color:#0d6b33;font-weight:700}
+.kpis{margin-top:18px!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:0 0 16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.kpi b{display:block;font:800 clamp(28px,3.4vw,38px)/1 "Saira Condensed",sans-serif}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.live b{color:#0d8a43}.kpi.live b small{font-size:.5em;color:var(--mute);font-weight:700}
+.sub2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 18px;font-size:14px;color:var(--mute)}
+.sub2 .chip{min-height:44px;padding:4px 14px;font-size:14px}
+.dp{cursor:pointer}
+#map.dsel .dp{opacity:.4}
+#map.dsel .dp.sel{opacity:1;stroke:#13242b;stroke-width:2.2}
+.dhead{padding:16px 48px 12px 16px;background:var(--ink);color:var(--bg)}
+.dhead small{font:700 12.5px Manrope,sans-serif;opacity:.75}
+.dhead h3{font:800 28px/1.05 "Saira Condensed",sans-serif;margin:2px 0 0}
+.dlist{padding:6px 0}
+.dlist .row{padding:9px 16px}
+.dlist .row i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.dlist .row i svg{width:20px;height:13px}
+.empty{padding:14px 16px;color:var(--mute);font-size:14px}
+.sum{padding:18px}
+.sum h3{font:800 28px/1.05 "Saira Condensed",sans-serif;margin:0 0 12px}
+.sumg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sumg div{border-radius:12px;padding:10px;color:#fff;text-align:center;font-size:13px;font-weight:600}
+.sumg b{display:block;font:800 30px/1 "Saira Condensed",sans-serif}
+.sum p{margin:4px 0;font-size:14px}
+.frame:fullscreen{border-radius:0;border:0;background:#cfe5ef;display:flex;align-items:center}
+.frame:fullscreen #map{width:100vw;height:100vh;aspect-ratio:auto}
+#cover{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 70% 30%,#14566a,#071f27 70%);color:#f2f7f8;display:flex;align-items:center;overflow:auto}
+#cover[hidden]{display:none}
+#cover .in{position:relative;z-index:1;width:min(1100px,100%);margin:0 auto;padding:clamp(24px,5vw,64px) max(5vw,18px)}
+#cover svg.bgmap{position:absolute;right:-6%;top:50%;width:min(900px,95vw);transform:translateY(-50%);opacity:.16;z-index:0;pointer-events:none}
+#cover .k{font:700 14px Manrope,sans-serif;color:#9fd3e0}
+#cover h2{font:800 clamp(44px,8vw,92px)/.95 "Saira Condensed",sans-serif;margin:10px 0 14px;text-wrap:balance;max-width:14ch}
+#cover .lead2{font-size:clamp(16px,2vw,19px);color:#c4dde3;max-width:52ch;margin:0}
+.cv-n{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0}
+.cv-n div{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 18px 10px 10px}
+.cv-n i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.cv-n i svg{width:34px;height:23px}
+.cv-n b{font:800 38px/1 "Saira Condensed",sans-serif;display:block}
+.cv-n span{font-size:14px;color:#c4dde3}
+.by{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:15px;color:#c4dde3;margin-bottom:26px}
+.by [contenteditable]{color:#fff;font-weight:700;border-bottom:1.5px dashed rgba(255,255,255,.4);min-width:12ch;padding:2px 4px;outline:none}
+.by [contenteditable]:focus{border-bottom-color:#fff}
+.cv-b{display:flex;flex-wrap:wrap;gap:12px}
+.cv-b button{min-height:52px;padding:0 24px;border-radius:30px;font:700 16px Manrope,sans-serif;cursor:pointer;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff}
+.cv-b button.pri{background:#fff;color:#0b2a33;border-color:#fff}
+.inst{margin-top:36px}
+.inst h2.ih{font:800 clamp(28px,3.6vw,38px)/1.05 "Saira Condensed",sans-serif;margin:0 0 6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button{min-height:46px;padding:0 18px;border-radius:24px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
+.ic2{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 18px 16px;overflow:hidden}
+.ic2.hn{border:2px solid var(--M);box-shadow:0 10px 28px rgba(25,113,194,.18)}
+.flag{display:flex;height:8px;margin:0 -18px 14px}.flag i{flex:1}
+.ic2 .cty{font:700 14px Manrope,sans-serif;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.ic2 .cty em{font-style:normal;font-size:12px;background:var(--M);color:#fff;border-radius:10px;padding:1px 8px}
+.ic2 .ac{font:800 34px/1 "Saira Condensed",sans-serif;margin:8px 0 4px}
+.ic2 .fn{font-size:15px;font-weight:600;line-height:1.35}
+.ic2 .fx{font-size:13.5px;color:var(--mute);margin-top:6px}
+.ic2 .fx b{color:var(--ink)}
+.ctl button[aria-pressed=false]{opacity:.45}
+.rt-T{stroke:#e8590c}.rt-M{stroke:#1971c2}.rt-A{stroke:#b5174f}
+#veh g{pointer-events:none}
+.mapbar{position:absolute;right:12px;bottom:12px;z-index:4;display:grid;gap:6px;background:rgba(255,255,255,.94);border-radius:16px;padding:8px;box-shadow:0 6px 18px rgba(19,36,43,.14);max-width:calc(100% - 90px)}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ml{flex:none;white-space:nowrap;font:700 12px Manrope,sans-serif;color:#5a6b72;padding:0 4px}
+.mb{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:3px 12px 3px 4px;border-radius:22px;border:1.5px solid transparent;background:#eef2f3;color:#13242b;font:700 13.5px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.mb[aria-pressed=true]{background:#13242b;color:#fff}
+.mb .ico{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff}
+.mb .ico svg{width:20px;height:14px}
+.mb .fl{flex:none;display:flex;flex-direction:column;width:26px;height:18px;border-radius:3px;overflow:hidden;margin-left:6px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.mb .fl b{flex:1}
+#map[data-f=T] .dt:not(.dt-T),#map[data-f=M] .dt:not(.dt-M),#map[data-f=A] .dt:not(.dt-A){display:none}
+#map[data-f=T] .dt-T,#map[data-f=M] .dt-M,#map[data-f=A] .dt-A{transform:none}
+.touring .mapbar{display:none}
+.frame:fullscreen .mapbar{position:absolute;margin:0}
+.bfy text{font:800 7.5px Manrope,sans-serif;fill:#fff;letter-spacing:.3px}
+.mb .fy{flex:none;font:800 10px Manrope,sans-serif;font-style:normal;background:#13242b;color:#fff;border:2px solid #fff;border-radius:12px;padding:5px 7px;margin-left:2px}
+.mb[aria-pressed=true] .fy{background:#fff;color:#13242b}
+.ua{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--M) 10%,transparent);font-size:13.5px;line-height:1.4}
+.ua.fyc{background:#13242b;color:#fff}.ua b{display:block;font-size:14px;margin-bottom:2px}
+@media(max-width:760px){.frame{overflow:visible;border-radius:16px}.card{position:relative;right:auto;top:auto;width:auto;max-height:none;margin:10px 0 0;box-shadow:none}.mapbar{position:static;max-width:none;border-radius:14px;margin:0 0 8px;box-shadow:none;border:1px solid var(--line)}.mrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mrow::-webkit-scrollbar{display:none}.ctl{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.ctl button{width:44px;height:44px}.tour{position:fixed;bottom:12px}.ent{grid-template-columns:96px minmax(0,1fr)}.art{min-height:100px}.art svg{width:66px;height:44px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-T" viewBox="0 0 48 32"><rect x="1" y="5" width="29" height="17" rx="1.5" fill="currentColor"/><path d="M8 9v9M15 9v9M22 9v9" stroke="var(--d,#000)" stroke-width="1.3" opacity=".45"/><path d="M31 10h8.5l6.5 6.5V23H31z" fill="currentColor"/><path d="M33 12h5.5l4 4H33z" fill="var(--d,#000)" opacity=".8"/><rect x="1" y="22" width="45" height="2.5" fill="currentColor"/><g fill="currentColor" stroke="var(--d,#000)" stroke-width="1.6"><circle cx="8" cy="26" r="3.6"/><circle cx="17" cy="26" r="3.6"/><circle cx="39" cy="26" r="3.6"/></g></symbol>
+<symbol id="i-M" viewBox="0 0 48 32"><path d="M1 19h46l-6 9H7z" fill="currentColor"/><g fill="currentColor"><rect x="6" y="12" width="7" height="6.5"/><rect x="14" y="12" width="7" height="6.5"/><rect x="22" y="12" width="7" height="6.5"/><rect x="10" y="5" width="7" height="6.5"/><rect x="18" y="5" width="7" height="6.5"/><rect x="33" y="6" width="7" height="12.5"/><rect x="35" y="2" width="2" height="4"/></g><rect x="34.5" y="8" width="4" height="2.4" fill="var(--d,#000)"/><path d="M9 23h30" stroke="var(--d,#000)" stroke-width="1.4" opacity=".55"/></symbol>
+<symbol id="i-A" viewBox="0 0 48 32"><path d="M3 17c0-3 3-4.5 7-4.5h26c6 0 10 2.5 11 4.5-1 2-5 3.5-11 3.5H10c-4 0-7-1-7-3.5z" fill="currentColor"/><path d="M5 13 2 4h4.5l7 8.5z" fill="currentColor"/><path d="M17 18l10 10h4.5L27 18z" fill="currentColor"/><path d="M20 14.5l7-6h3.5l-3 6z" fill="currentColor" opacity=".85"/><g fill="var(--d,#000)"><rect x="14" y="14.5" width="2" height="2" rx=".6"/><rect x="18" y="14.5" width="2" height="2" rx=".6"/><rect x="22" y="14.5" width="2" height="2" rx=".6"/><rect x="26" y="14.5" width="2" height="2" rx=".6"/><rect x="30" y="14.5" width="2" height="2" rx=".6"/><path d="M40 14.2h3.5l1.8 2.3H40z"/></g></symbol>
+</svg>
+
+<div id="cover" role="dialog" aria-label="Portada">
+<svg class="bgmap" viewBox="0 58 1045 610" aria-hidden="true"><path d="M981,311L976,306L969,287L955,280L948,279L944,282L936,283L927,290L906,290L904,288L881,288L873,280L859,273L853,267L853,245L866,233L866,231L859,222L828,197L804,194L795,201L773,201L768,197L763,186L761,188L740,188L736,183L736,177L729,172L714,172L711,168L708,169L706,173L695,181L684,185L638,187L632,186L628,182L621,180L613,174L592,167L588,163L586,163L583,166L581,173L571,180L566,182L547,182L534,186L525,195L511,199L508,202L488,202L485,198L479,198L475,200L444,200L433,205L412,205L397,203L391,200L369,198L355,193L343,199L322,199L318,197L309,187L303,184L299,184L296,186L276,186L274,184L269,187L267,192L263,196L247,202L237,214L215,215L208,219L199,228L199,240L186,242L176,248L165,260L161,261L144,276L143,284L129,284L122,288L100,307L78,314L75,319L75,331L73,337L66,345L71,352L71,388L57,390L49,401L39,409L38,414L44,417L51,417L71,426L82,426L90,432L91,438L94,441L111,443L119,448L126,457L139,458L142,461L146,470L154,472L166,478L171,478L172,498L177,506L180,506L184,503L195,503L202,500L210,494L215,493L217,485L239,485L241,489L245,490L248,500L283,500L286,503L292,503L293,505L309,507L310,528L299,530L296,536L296,546L293,554L301,561L303,565L315,565L318,569L319,578L322,581L343,582L343,608L345,610L347,618L359,627L360,633L366,638L399,638L406,635L411,628L412,611L416,597L424,591L446,591L444,587L444,572L441,567L439,556L439,525L441,523L442,515L467,515L468,513L495,513L498,519L504,519L508,521L508,519L511,517L511,506L513,504L519,503L523,497L528,495L528,484L532,481L532,477L534,475L540,475L542,471L551,470L552,466L563,466L563,464L565,463L566,452L579,452L589,446L621,446L631,456L634,464L649,458L653,452L654,445L657,441L667,435L684,434L684,407L690,399L690,389L695,383L706,383L706,372L713,362L714,350L729,350L735,345L755,345L765,357L766,362L769,365L771,365L774,368L795,371L802,376L805,376L815,364L826,364L830,361L849,361L851,360L852,355L854,353L882,354L886,350L899,350L904,346L921,338L922,336L933,333L936,329L941,327L949,316L961,316L965,313L980,313Z" fill="#fff"/><path d="M427,142L424,140L420,140L413,143L412,146L413,147L418,147L422,145L425,145ZM516,91L507,92L500,95L497,98L491,98L482,103L480,103L472,109L472,112L475,112L493,102L504,100L507,97L512,96L516,93ZM589,79L585,77L577,84L577,86L575,87L575,90L578,90L580,88L586,86L589,83Z" fill="#fff"/></svg>
+<div class="in">
+<div class="k">Aduanas, fronteras y entidades de la región</div>
+<h2>Rutas del Comercio Exterior Hondureño</h2>
+<p class="lead2">Las 26 aduanas del país: dónde están, qué tipo de tráfico atienden y en qué horario.</p>
+<div class="cv-n">
+<div><i style="background:var(--T)"><svg style="--d:var(--T)"><use href="#i-T"/></svg></i><p style="margin:0"><b>13</b><span>terrestres</span></p></div>
+<div><i style="background:var(--M)"><svg style="--d:var(--M)"><use href="#i-M"/></svg></i><p style="margin:0"><b>8</b><span>marítimas</span></p></div>
+<div><i style="background:var(--A)"><svg style="--d:var(--A)"><use href="#i-A"/></svg></i><p style="margin:0"><b>5</b><span>aéreas</span></p></div>
+</div>
+<div class="by">Presentado por <span id="who" contenteditable="true" spellcheck="false" aria-label="Nombre de quien presenta">Escriba su nombre</span> · <span id="today"></span></div>
+<div class="cv-b"><button class="pri" id="cvMap">Entrar al mapa</button><button id="cvFull">⛶&nbsp; Ver en pantalla completa</button></div>
+</div></div>
+<main class="wrap">
+<h1>Rutas del Comercio Exterior Hondureño</h1>
+<p class="lead">26 aduanas en 23 puntos, con su horario publicado: fronteras con Guatemala, El Salvador y Nicaragua, puertos del Caribe y del Pacífico, y los cinco aeropuertos internacionales. Toca cualquier aduana para ver su ficha.</p>
+<div class="kpis">
+<div class="kpi"><b>23</b><span>puntos en el mapa (26 aduanas)</span></div>
+<div class="kpi"><b id="kDep">14 de 18</b><span>departamentos con aduana</span></div>
+<div class="kpi"><b>3</b><span>países vecinos con frontera terrestre</span></div>
+<div class="kpi"><b>2</b><span>litorales: Caribe y Pacífico</span></div>
+<div class="kpi live"><b id="kOpen">–</b><span id="kOpenL">abiertas ahora para personas</span></div>
+</div>
+<div class="bar" id="filters">
+<button class="chip" data-f="all" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg></span><span class="n">26</span>Todas</button>
+<button class="chip" data-f="T" aria-pressed="false" style="--c:var(--T)"><span class="ic"><svg style="--d:var(--T)"><use href="#i-T"/></svg></span><span class="n">13</span>Terrestres</button>
+<button class="chip" data-f="M" aria-pressed="false" style="--c:var(--M)"><span class="ic"><svg style="--d:var(--M)"><use href="#i-M"/></svg></span><span class="n">8</span>Marítimas</button>
+<button class="chip" data-f="A" aria-pressed="false" style="--c:var(--A)"><span class="ic"><svg style="--d:var(--A)"><use href="#i-A"/></svg></span><span class="n">5</span>Aéreas</button>
+
+</div>
+<div class="sub2" id="filters2"><button class="chip" data-f="FY" aria-pressed="false">FYDUCA <b>3</b></button> Por frontera: <button class="chip" data-f="GT" aria-pressed="false">Guatemala <b>3</b></button><button class="chip" data-f="SV" aria-pressed="false">El Salvador <b>4</b></button><button class="chip" data-f="NI" aria-pressed="false">Nicaragua <b>4</b></button><button class="chip" id="openCover">Ver portada</button><button class="chip" id="goInst">Instituciones de la región</button></div>
+
+<div class="frame" id="frame">
+<div class="mapbar" id="mapbar" aria-label="Filtros del mapa">
+<div class="mrow"><button class="mb" data-f="all" aria-pressed="true"><i class="ico" style="background:#13242b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg></i>Todas</button><button class="mb" data-f="T" aria-pressed="false"><i class="ico" style="background:var(--T)"><svg style="--d:var(--T)"><use href="#i-T"/></svg></i>Terrestres</button><button class="mb" data-f="M" aria-pressed="false"><i class="ico" style="background:var(--M)"><svg style="--d:var(--M)"><use href="#i-M"/></svg></i>Marítimas</button><button class="mb" data-f="A" aria-pressed="false"><i class="ico" style="background:var(--A)"><svg style="--d:var(--A)"><use href="#i-A"/></svg></i>Aéreas</button></div>
+<div class="mrow"><button class="mb" data-f="FY" aria-pressed="false"><i class="fy">FYDUCA</i>Libre circulación</button><span class="ml">Frontera con</span><button class="mb" data-f="GT" aria-pressed="false"><i class="fl"><b style="background:#4997d0"></b><b style="background:#fff"></b><b style="background:#4997d0"></b></i>Guatemala</button><button class="mb" data-f="SV" aria-pressed="false"><i class="fl"><b style="background:#0f47af"></b><b style="background:#fff"></b><b style="background:#0f47af"></b></i>El Salvador</button><button class="mb" data-f="NI" aria-pressed="false"><i class="fl"><b style="background:#0067c6"></b><b style="background:#fff"></b><b style="background:#0067c6"></b></i>Nicaragua</button></div>
+</div>
+<svg id="map" viewBox="0 58 1045 610" role="img" aria-label="Mapa de Honduras por departamentos con las 26 aduanas">
+<defs>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfdeea"/><stop offset="1" stop-color="#d6eaf1"/></linearGradient>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1d4757" flood-opacity=".3"/></filter>
+<filter id="ps" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#000" flood-opacity=".35"/></filter>
+</defs>
+<rect x="-50" y="0" width="1150" height="720" fill="url(#sea)"/>
+<g fill="none" stroke="#fff" stroke-linejoin="round"><path d="M981,311L976,306L969,287L955,280L948,279L944,282L936,283L927,290L906,290L904,288L881,288L873,280L859,273L853,267L853,245L866,233L866,231L859,222L828,197L804,194L795,201L773,201L768,197L763,186L761,188L740,188L736,183L736,177L729,172L714,172L711,168L708,169L706,173L695,181L684,185L638,187L632,186L628,182L621,180L613,174L592,167L588,163L586,163L583,166L581,173L571,180L566,182L547,182L534,186L525,195L511,199L508,202L488,202L485,198L479,198L475,200L444,200L433,205L412,205L397,203L391,200L369,198L355,193L343,199L322,199L318,197L309,187L303,184L299,184L296,186L276,186L274,184L269,187L267,192L263,196L247,202L237,214L215,215L208,219L199,228L199,240L186,242L176,248L165,260L161,261L144,276L143,284L129,284L122,288L100,307L78,314L75,319L75,331L73,337L66,345L71,352L71,388L57,390L49,401L39,409L38,414L44,417L51,417L71,426L82,426L90,432L91,438L94,441L111,443L119,448L126,457L139,458L142,461L146,470L154,472L166,478L171,478L172,498L177,506L180,506L184,503L195,503L202,500L210,494L215,493L217,485L239,485L241,489L245,490L248,500L283,500L286,503L292,503L293,505L309,507L310,528L299,530L296,536L296,546L293,554L301,561L303,565L315,565L318,569L319,578L322,581L343,582L343,608L345,610L347,618L359,627L360,633L366,638L399,638L406,635L411,628L412,611L416,597L424,591L446,591L444,587L444,572L441,567L439,556L439,525L441,523L442,515L467,515L468,513L495,513L498,519L504,519L508,521L508,519L511,517L511,506L513,504L519,503L523,497L528,495L528,484L532,481L532,477L534,475L540,475L542,471L551,470L552,466L563,466L563,464L565,463L566,452L579,452L589,446L621,446L631,456L634,464L649,458L653,452L654,445L657,441L667,435L684,434L684,407L690,399L690,389L695,383L706,383L706,372L713,362L714,350L729,350L735,345L755,345L765,357L766,362L769,365L771,365L774,368L795,371L802,376L805,376L815,364L826,364L830,361L849,361L851,360L852,355L854,353L882,354L886,350L899,350L904,346L921,338L922,336L933,333L936,329L941,327L949,316L961,316L965,313L980,313Z" stroke-width="34" opacity=".18"/><path d="M981,311L976,306L969,287L955,280L948,279L944,282L936,283L927,290L906,290L904,288L881,288L873,280L859,273L853,267L853,245L866,233L866,231L859,222L828,197L804,194L795,201L773,201L768,197L763,186L761,188L740,188L736,183L736,177L729,172L714,172L711,168L708,169L706,173L695,181L684,185L638,187L632,186L628,182L621,180L613,174L592,167L588,163L586,163L583,166L581,173L571,180L566,182L547,182L534,186L525,195L511,199L508,202L488,202L485,198L479,198L475,200L444,200L433,205L412,205L397,203L391,200L369,198L355,193L343,199L322,199L318,197L309,187L303,184L299,184L296,186L276,186L274,184L269,187L267,192L263,196L247,202L237,214L215,215L208,219L199,228L199,240L186,242L176,248L165,260L161,261L144,276L143,284L129,284L122,288L100,307L78,314L75,319L75,331L73,337L66,345L71,352L71,388L57,390L49,401L39,409L38,414L44,417L51,417L71,426L82,426L90,432L91,438L94,441L111,443L119,448L126,457L139,458L142,461L146,470L154,472L166,478L171,478L172,498L177,506L180,506L184,503L195,503L202,500L210,494L215,493L217,485L239,485L241,489L245,490L248,500L283,500L286,503L292,503L293,505L309,507L310,528L299,530L296,536L296,546L293,554L301,561L303,565L315,565L318,569L319,578L322,581L343,582L343,608L345,610L347,618L359,627L360,633L366,638L399,638L406,635L411,628L412,611L416,597L424,591L446,591L444,587L444,572L441,567L439,556L439,525L441,523L442,515L467,515L468,513L495,513L498,519L504,519L508,521L508,519L511,517L511,506L513,504L519,503L523,497L528,495L528,484L532,481L532,477L534,475L540,475L542,471L551,470L552,466L563,466L563,464L565,463L566,452L579,452L589,446L621,446L631,456L634,464L649,458L653,452L654,445L657,441L667,435L684,434L684,407L690,399L690,389L695,383L706,383L706,372L713,362L714,350L729,350L735,345L755,345L765,357L766,362L769,365L771,365L774,368L795,371L802,376L805,376L815,364L826,364L830,361L849,361L851,360L852,355L854,353L882,354L886,350L899,350L904,346L921,338L922,336L933,333L936,329L941,327L949,316L961,316L965,313L980,313Z" stroke-width="18" opacity=".25"/><path d="M427,142L424,140L420,140L413,143L412,146L413,147L418,147L422,145L425,145ZM516,91L507,92L500,95L497,98L491,98L482,103L480,103L472,109L472,112L475,112L493,102L504,100L507,97L512,96L516,93ZM589,79L585,77L577,84L577,86L575,87L575,90L578,90L580,88L586,86L589,83Z" stroke-width="16" opacity=".25"/></g>
+<path d="M1002,321L981,316L946,318L945,324L941,325L940,330L931,337L922,337L914,341L911,347L902,349L899,352L886,352L879,358L876,358L871,353L856,353L854,361L831,361L829,368L812,367L803,377L770,368L764,363L764,357L755,346L740,346L729,349L724,357L713,358L706,371L705,383L694,383L691,386L690,398L684,406L683,434L662,437L655,442L651,455L635,464L631,455L622,446L588,446L578,452L565,452L565,462L562,466L551,466L550,470L541,471L539,475L532,476L532,480L528,483L528,494L522,497L518,503L511,505L511,516L507,520L499,519L496,513L441,515L441,522L439,524L439,557L444,573L444,588L446,590L423,591L416,596L409,631L398,638L353,638L353,644L347,647L344,652L339,648L334,637L326,631L312,631L298,646L297,664L317,679L331,685L332,691L342,699L942,699L942,687L938,680L954,680L957,669L957,653L954,646L948,609L948,585L953,568L958,528L971,490L981,481L994,463L1007,431L1007,417L998,394L998,388L992,376L989,354L975,353L979,346L995,345L1002,335ZM0,0L0,565L18,570L46,571L57,578L69,582L82,591L101,597L123,610L180,621L270,623L271,616L287,606L288,591L299,592L300,609L315,609L316,600L323,599L327,595L327,581L323,581L320,578L312,578L311,565L304,565L293,553L299,531L301,529L310,529L310,507L294,505L284,500L249,500L245,489L242,489L240,485L216,485L214,493L194,503L183,503L178,506L172,497L172,478L167,478L147,470L140,458L127,457L120,448L112,443L95,441L91,437L90,431L83,426L72,426L38,413L58,390L71,389L71,351L67,345L72,340L75,332L76,317L86,311L101,307L130,284L144,284L144,277L150,271L166,260L177,248L187,242L194,241L194,233L208,216L216,214L216,199L203,188L187,180L179,173L175,173L174,168L160,168L161,187L156,195L148,189L141,187L137,181L131,178L120,178L111,166L120,161L123,155L138,142L142,127L153,122L169,122L172,115L179,109L181,100L191,89L198,65L207,53L208,40L213,35L212,17L221,10L221,0Z" fill="#f1eee7" stroke="#c9c3b5" stroke-width="1"/>
+<g filter="url(#sh)"><path d="M981,311L976,306L969,287L955,280L948,279L944,282L936,283L927,290L906,290L904,288L881,288L873,280L859,273L853,267L853,245L866,233L866,231L859,222L828,197L804,194L795,201L773,201L768,197L763,186L761,188L740,188L736,183L736,177L729,172L714,172L711,168L708,169L706,173L695,181L684,185L638,187L632,186L628,182L621,180L613,174L592,167L588,163L586,163L583,166L581,173L571,180L566,182L547,182L534,186L525,195L511,199L508,202L488,202L485,198L479,198L475,200L444,200L433,205L412,205L397,203L391,200L369,198L355,193L343,199L322,199L318,197L309,187L303,184L299,184L296,186L276,186L274,184L269,187L267,192L263,196L247,202L237,214L215,215L208,219L199,228L199,240L186,242L176,248L165,260L161,261L144,276L143,284L129,284L122,288L100,307L78,314L75,319L75,331L73,337L66,345L71,352L71,388L57,390L49,401L39,409L38,414L44,417L51,417L71,426L82,426L90,432L91,438L94,441L111,443L119,448L126,457L139,458L142,461L146,470L154,472L166,478L171,478L172,498L177,506L180,506L184,503L195,503L202,500L210,494L215,493L217,485L239,485L241,489L245,490L248,500L283,500L286,503L292,503L293,505L309,507L310,528L299,530L296,536L296,546L293,554L301,561L303,565L315,565L318,569L319,578L322,581L343,582L343,608L345,610L347,618L359,627L360,633L366,638L399,638L406,635L411,628L412,611L416,597L424,591L446,591L444,587L444,572L441,567L439,556L439,525L441,523L442,515L467,515L468,513L495,513L498,519L504,519L508,521L508,519L511,517L511,506L513,504L519,503L523,497L528,495L528,484L532,481L532,477L534,475L540,475L542,471L551,470L552,466L563,466L563,464L565,463L566,452L579,452L589,446L621,446L631,456L634,464L649,458L653,452L654,445L657,441L667,435L684,434L684,407L690,399L690,389L695,383L706,383L706,372L713,362L714,350L729,350L735,345L755,345L765,357L766,362L769,365L771,365L774,368L795,371L802,376L805,376L815,364L826,364L830,361L849,361L851,360L852,355L854,353L882,354L886,350L899,350L904,346L921,338L922,336L933,333L936,329L941,327L949,316L961,316L965,313L980,313Z" fill="#e9e3d3"/></g>
+<g stroke="#fff" stroke-width="1.4" stroke-linejoin="round"><path class="dp" data-d="Atlántida" d="M284,189L287,201L286,212L299,218L303,226L309,230L315,237L326,238L336,235L342,245L346,248L359,248L370,250L373,252L378,252L387,246L392,246L396,244L410,232L419,232L425,230L433,232L446,232L460,224L475,226L501,225L504,219L504,215L498,206L497,202L488,202L485,198L479,198L475,200L444,200L433,205L412,205L397,203L391,200L369,198L355,193L343,199L322,199L318,197L309,187L303,184L299,184L296,186L285,186Z" fill="#f3e6a6"/><path class="dp" data-d="Colón" d="M498,202L499,206L505,215L505,219L502,226L506,232L511,233L517,237L524,238L527,241L528,256L535,260L543,261L548,258L559,258L564,256L583,237L590,236L600,228L609,229L616,227L636,246L659,255L667,263L674,275L683,286L703,292L715,299L719,294L720,178L719,172L714,172L711,168L708,169L706,173L695,181L684,185L638,187L632,186L628,182L621,180L613,174L592,167L588,163L586,163L583,166L581,173L569,181L543,183L532,187L525,195L521,197L511,199L508,202Z" fill="#f1b7a6"/><path class="dp" data-d="Gracias a Dios" d="M720,172L721,289L717,301L721,313L721,350L729,350L735,345L755,345L765,357L766,362L769,365L771,365L774,368L795,371L802,376L805,376L815,364L826,364L830,361L849,361L851,360L852,355L854,353L882,354L886,350L899,350L904,346L921,338L922,336L933,333L936,329L941,327L949,316L961,316L965,313L981,312L975,304L969,287L955,280L948,279L944,282L936,283L927,290L906,290L904,288L881,288L873,280L859,273L853,267L853,245L866,233L866,231L859,222L828,197L804,194L795,201L773,201L768,197L763,186L761,188L740,188L736,183L736,177L729,172Z" fill="#d8cdea"/><path class="dp" data-d="Cortés" d="M274,184L269,187L267,192L263,196L247,202L237,214L215,215L208,219L199,228L199,237L210,240L214,245L215,252L227,261L231,266L232,278L239,289L235,298L235,302L245,314L243,330L253,340L255,346L264,346L268,344L274,336L280,335L289,329L293,321L291,315L291,304L272,292L266,290L263,287L262,282L265,272L271,266L277,255L276,248L287,217L287,214L285,212L286,201L285,194L283,191L284,186L276,186Z" fill="#b6dbc5"/><path class="dp" data-d="Santa Bárbara" d="M186,242L176,248L165,260L161,261L144,276L144,283L139,284L139,286L146,292L150,300L151,310L146,317L146,329L150,333L160,332L164,334L169,343L174,348L183,347L190,350L194,362L197,365L200,365L207,374L234,373L238,365L253,352L254,345L252,340L242,330L244,314L234,302L234,298L238,289L231,278L230,266L227,262L224,261L214,252L213,245L210,241L199,238L198,241Z" fill="#f5cd9c"/><path class="dp" data-d="Copán" d="M138,284L129,284L122,288L100,307L78,314L75,319L75,331L73,337L66,345L71,352L71,362L74,364L92,365L96,369L98,376L108,384L109,389L113,395L118,397L131,391L134,388L132,372L137,369L143,368L147,365L146,352L151,344L150,334L145,329L145,317L150,310L149,300L145,292L138,286Z" fill="#edb1b1"/><path class="dp" data-d="Ocotepeque" d="M71,363L71,388L57,390L49,401L39,409L38,414L44,417L51,417L71,426L82,426L90,432L91,438L94,441L101,442L103,434L108,429L114,427L118,422L124,422L137,414L142,397L135,389L119,398L115,397L109,391L107,384L97,376L95,369L92,366L74,365Z" fill="#efc4d7"/><path class="dp" data-d="Lempira" d="M151,334L152,344L147,352L148,365L143,369L133,372L135,388L143,397L140,410L136,416L127,420L124,423L118,423L114,428L108,430L104,434L102,442L113,444L119,448L128,458L139,458L142,461L146,470L154,472L166,478L171,478L173,483L180,478L190,474L199,463L195,450L190,449L184,445L182,429L178,427L170,418L170,411L174,407L188,405L194,400L194,397L197,392L197,385L195,380L197,366L192,360L190,351L183,348L174,349L168,343L164,335L160,333Z" fill="#cbe2ad"/><path class="dp" data-d="Intibucá" d="M239,366L234,374L207,375L200,366L198,366L196,375L198,392L195,397L195,400L188,406L176,407L171,411L172,420L183,429L185,445L196,450L200,463L190,475L172,484L172,498L177,506L180,506L184,503L195,503L202,500L210,494L215,493L219,479L216,470L221,463L232,455L238,446L243,443L250,442L251,438L259,429L258,423L260,421L266,421L276,412L269,402L268,398L262,392L259,385L252,380L248,379L244,375Z" fill="#e8c29a"/><path class="dp" data-d="La Paz" d="M276,413L266,422L259,423L260,429L252,438L250,443L243,444L238,447L236,452L222,463L217,470L220,476L218,485L239,485L241,489L245,490L248,500L283,500L286,503L292,503L293,505L301,505L304,507L309,507L310,509L313,505L316,496L316,485L314,481L314,473L312,468L304,468L300,465L295,464L287,458L287,453L289,449L296,445L308,443L310,441L311,436L309,427L307,424L296,425L289,423L286,419Z" fill="#c9bde0"/><path class="dp" data-d="Comayagua" d="M324,315L318,315L312,319L294,320L292,327L280,336L274,337L268,345L264,347L255,347L254,352L239,365L248,378L252,379L260,385L263,392L269,398L270,402L281,416L286,418L289,422L296,424L307,423L310,427L312,436L311,441L308,444L294,447L289,450L288,458L304,467L312,467L317,461L323,461L337,447L336,431L345,424L346,419L345,414L336,403L336,399L345,387L349,385L354,385L357,381L358,376L368,368L368,351L373,346L375,341L373,337L357,333L340,335Z" fill="#d6d2ea"/><path class="dp" data-d="Yoro" d="M263,282L264,287L266,289L288,300L292,304L292,315L294,319L312,318L318,314L324,314L327,316L330,322L340,334L357,332L372,336L378,326L380,319L383,317L391,316L394,318L414,319L425,307L428,301L430,293L429,282L433,278L440,275L443,275L451,279L459,275L464,268L489,257L494,257L505,267L512,265L527,256L527,244L524,239L520,239L511,234L506,233L501,226L475,227L460,225L446,233L433,233L429,231L410,233L396,245L392,247L387,247L378,253L373,253L370,251L359,249L346,249L341,245L336,236L326,239L315,238L309,231L302,226L299,219L288,215L285,228L277,248L278,255L272,266L266,272Z" fill="#eec2db"/><path class="dp" data-d="Francisco Morazán" d="M413,320L394,319L391,317L381,319L379,326L373,336L376,341L375,344L369,351L369,368L359,376L358,381L354,386L349,386L345,388L337,399L337,403L346,414L347,421L346,424L337,431L338,447L323,462L317,462L313,466L313,470L315,473L315,481L317,485L317,496L314,505L310,510L310,525L315,528L321,528L325,532L330,534L339,533L343,529L352,532L367,534L376,538L384,534L388,529L392,519L402,519L405,517L407,513L407,498L409,494L416,488L419,478L413,471L413,464L417,462L420,458L423,447L431,439L439,423L452,412L449,401L447,399L447,389L432,376L424,360L421,345L418,341L419,330Z" fill="#a7cae8"/><path class="dp" data-d="Olancho" d="M716,300L703,293L683,287L673,275L666,263L659,256L636,247L619,230L613,228L609,230L600,229L590,237L583,238L566,256L559,259L548,259L543,262L538,262L527,257L520,262L505,268L494,258L489,258L464,269L462,273L454,279L447,279L443,276L437,277L430,282L431,293L426,307L415,318L414,321L420,330L419,341L422,345L425,360L428,367L432,372L433,376L448,389L448,399L450,401L452,411L458,416L466,416L470,419L477,420L487,427L492,428L496,433L507,437L524,425L535,425L539,429L544,440L548,441L553,438L562,439L565,442L569,452L579,452L589,446L621,446L631,456L633,463L636,464L649,458L653,452L655,443L667,435L684,434L684,407L690,399L690,389L695,383L706,383L706,372L713,362L713,351L720,350L720,313Z" fill="#c3dfa4"/><path class="dp" data-d="El Paraíso" d="M564,442L559,439L553,439L548,442L544,441L538,429L535,426L524,426L507,438L496,434L492,429L487,428L477,421L470,420L466,417L458,417L452,413L440,423L435,431L434,436L424,447L421,458L417,463L414,464L414,471L420,478L417,488L410,494L408,498L408,513L406,517L402,520L392,520L390,527L385,534L376,539L376,543L380,552L396,561L403,558L406,553L413,548L418,542L427,541L435,537L439,537L439,525L441,523L442,515L467,515L468,513L495,513L498,519L504,519L508,521L508,519L511,517L511,506L513,504L519,503L523,497L528,495L528,484L532,481L532,477L534,475L540,475L542,471L551,470L552,466L563,466L563,464L565,463L565,453L568,452Z" fill="#f0df9c"/><path class="dp" data-d="Valle" d="M300,529L296,536L296,546L293,554L301,561L301,563L303,565L315,565L318,569L319,578L322,581L343,582L351,574L351,564L349,559L342,551L340,533L330,535L325,533L321,529L315,529L311,526L309,529Z" fill="#efa8a2"/><path class="dp" data-d="Choluteca" d="M343,530L341,532L343,551L350,559L352,564L352,574L343,583L343,608L345,610L347,618L359,627L360,633L366,638L399,638L406,635L411,628L412,611L416,597L424,591L446,591L444,587L444,572L441,567L439,556L439,538L435,538L427,542L418,543L413,549L407,553L403,559L395,562L379,552L375,543L375,539L372,537Z" fill="#d8bea0"/><path class="dp" data-d="Islas de la Bahía" d="M427,142L424,140L420,140L413,143L412,146L413,147L418,147L422,145L425,145ZM516,91L507,92L500,95L497,98L491,98L482,103L480,103L472,109L472,112L475,112L493,102L504,100L507,97L512,96L516,93ZM589,79L585,77L577,84L577,86L575,87L575,90L578,90L580,88L586,86L589,83Z" fill="#f4c98a"/></g>
+<path d="M981,311L976,306L969,287L955,280L948,279L944,282L936,283L927,290L906,290L904,288L881,288L873,280L859,273L853,267L853,245L866,233L866,231L859,222L828,197L804,194L795,201L773,201L768,197L763,186L761,188L740,188L736,183L736,177L729,172L714,172L711,168L708,169L706,173L695,181L684,185L638,187L632,186L628,182L621,180L613,174L592,167L588,163L586,163L583,166L581,173L571,180L566,182L547,182L534,186L525,195L511,199L508,202L488,202L485,198L479,198L475,200L444,200L433,205L412,205L397,203L391,200L369,198L355,193L343,199L322,199L318,197L309,187L303,184L299,184L296,186L276,186L274,184L269,187L267,192L263,196L247,202L237,214L215,215L208,219L199,228L199,240L186,242L176,248L165,260L161,261L144,276L143,284L129,284L122,288L100,307L78,314L75,319L75,331L73,337L66,345L71,352L71,388L57,390L49,401L39,409L38,414L44,417L51,417L71,426L82,426L90,432L91,438L94,441L111,443L119,448L126,457L139,458L142,461L146,470L154,472L166,478L171,478L172,498L177,506L180,506L184,503L195,503L202,500L210,494L215,493L217,485L239,485L241,489L245,490L248,500L283,500L286,503L292,503L293,505L309,507L310,528L299,530L296,536L296,546L293,554L301,561L303,565L315,565L318,569L319,578L322,581L343,582L343,608L345,610L347,618L359,627L360,633L366,638L399,638L406,635L411,628L412,611L416,597L424,591L446,591L444,587L444,572L441,567L439,556L439,525L441,523L442,515L467,515L468,513L495,513L498,519L504,519L508,521L508,519L511,517L511,506L513,504L519,503L523,497L528,495L528,484L532,481L532,477L534,475L540,475L542,471L551,470L552,466L563,466L563,464L565,463L566,452L579,452L589,446L621,446L631,456L634,464L649,458L653,452L654,445L657,441L667,435L684,434L684,407L690,399L690,389L695,383L706,383L706,372L713,362L714,350L729,350L735,345L755,345L765,357L766,362L769,365L771,365L774,368L795,371L802,376L805,376L815,364L826,364L830,361L849,361L851,360L852,355L854,353L882,354L886,350L899,350L904,346L921,338L922,336L933,333L936,329L941,327L949,316L961,316L965,313L980,313Z" fill="none" stroke="#4f7584" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M427,142L424,140L420,140L413,143L412,146L413,147L418,147L422,145L425,145ZM516,91L507,92L500,95L497,98L491,98L482,103L480,103L472,109L472,112L475,112L493,102L504,100L507,97L512,96L516,93ZM589,79L585,77L577,84L577,86L575,87L575,90L578,90L580,88L586,86L589,83Z" fill="none" stroke="#4f7584" stroke-width="1"/>
+<g class="dl"><text x="359" y="222">Atlántida</text><text x="682" y="224">Colón</text><text x="800" y="320">Gracias a Dios</text><text x="270" y="302">Cortés</text><text x="192" y="295">Santa Bárbara</text><text x="113" y="338">Copán</text><text x="114" y="407">Ocotepeque</text><text x="169" y="381">Lempira</text><text x="227" y="410">Intibucá</text><text x="262" y="468">La Paz</text><text x="298" y="360">Comayagua</text><text x="355" y="289">Yoro</text><text x="392" y="412">Francisco Morazán</text><text x="585" y="340">Olancho</text><text x="466" y="468">El Paraíso</text><text x="310" y="550">Valle</text><text x="380" y="596">Choluteca</text><text x="470" y="78">Islas de la Bahía</text></g>
+<text class="sl" x="760" y="110">MAR CARIBE</text><text class="sl" x="220" y="128" style="font-size:13px">GOLFO DE HONDURAS</text>
+<text class="sl" x="228" y="662">OCÉANO PACÍFICO</text><text class="sl" x="250" y="612" style="font-size:12px;letter-spacing:1px">Golfo de Fonseca</text>
+<text class="cl" x="65" y="250">GUATEMALA</text><text class="cl" x="130" y="545">EL SALVADOR</text><text class="cl" x="720" y="600">NICARAGUA</text><text class="cl" x="130" y="75">BELICE</text>
+<g transform="translate(52 612)"><circle r="26" fill="rgba(255,255,255,.85)" stroke="#9fb8c2"/><path d="M0-20l6 20h-12z" fill="#b5174f"/><path d="M0 20l6-20h-12z" fill="#13242b"/><text y="-28" text-anchor="middle" font-size="12" font-weight="800" fill="#13242b" font-family="Manrope">N</text></g>
+<g id="veh"></g>
+<g id="marks"></g>
+</svg>
+<div class="ctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="home" aria-label="Vista completa">⌂</button><button id="vehBtn" aria-label="Pausar o reanudar el tráfico" aria-pressed="true"><svg viewBox="0 0 48 32" width="26" height="18" style="color:#13242b;--d:#fff"><use href="#i-T"/></svg></button><button id="full" aria-label="Pantalla completa">⛶</button></div>
+
+<div class="card" id="card" aria-live="polite"><button class="x" id="cx" aria-label="Cerrar">×</button><div id="cbody"></div></div>
+<div class="tour" id="tour"><button id="tPrev" aria-label="Anterior">◀</button><span id="tPos">1 de 23</span><button id="tNext" aria-label="Siguiente">▶</button><button id="tPause" aria-label="Pausar">❚❚</button><button id="tStop" aria-label="Salir">✕</button></div>
+</div>
+
+<div class="cols" id="list"></div>
+<section class="inst" id="instituciones">
+<h2 class="ih">Instituciones de comercio exterior en Centroamérica y Panamá</h2>
+<p class="lead">En los seis países intervienen los mismos cuatro tipos de institución. Elija un tipo para comparar.</p>
+<div class="tabs" role="tablist" id="itabs">
+<button role="tab" aria-selected="true" data-c="adu">Aduanas</button>
+<button role="tab" aria-selected="false" data-c="com">Comercio exterior</button>
+<button role="tab" aria-selected="false" data-c="san">Sanidad agropecuaria</button>
+<button role="tab" aria-selected="false" data-c="pro">Promoción de exportaciones</button>
+</div>
+<div class="igrid" id="igrid" role="tabpanel"></div>
+</section>
+<p class="note">Fuente: Secretaría de Finanzas, evaluación de la Administración Aduanera de Honduras, III trimestre 2025. Toncontín funciona como aduana terrestre (interna) y aérea; La Mesa comparte sitio con el aeropuerto Ramón Villeda Morales, y la aduana marítima de Roatán con el aeropuerto Juan Manuel Gálvez. Ubicaciones aproximadas, para presentación. FYDUCA: opera en los puestos fronterizos integrados de Corinto, El Florido y Agua Caliente (Unión Aduanera Guatemala–Honduras; El Salvador en proceso de incorporarse), según el Ministerio de Economía de Guatemala; aduanas periféricas Puerto Cortés y Guasaule desde el 1 de octubre de 2020. Instituciones regionales verificadas en sitios oficiales y guías de comercio de EE. UU.; el detalle con fuentes está en el informe.</p>
+<p class="note"><b>Horarios:</b> tomados de comunicados del Instituto Nacional de Migración (INM), Aduanas Honduras y la SIECA difundidos por la prensa hasta octubre de 2026. El horario de personas (Migración) y el de carga (Aduanas) pueden ser distintos y cambian en feriados y temporadas. "Abierta ahora" se calcula con la hora de Honduras y el horario publicado. Confirme con el INM o Aduanas antes de un viaje o un despacho.</p>
+</main>
+
+<script>
+{
+const TN={T:'Aduana terrestre',M:'Aduana marítima',A:'Aduana aérea'};
+const D=[
+{n:'El Florido',u:'F',t:'T',m:'Copán Ruinas',d:'Copán',x:'Frontera con Guatemala',p:[72,330],l:[0,-17,'middle']},
+{n:'Agua Caliente',u:'F',t:'T',m:'Santa Fe',d:'Ocotepeque',x:'Frontera con Guatemala',p:[50,401],l:[4,-17,'middle']},
+{n:'El Poy',t:'T',m:'Nueva Ocotepeque',d:'Ocotepeque',x:'Frontera con El Salvador',p:[80,428],l:[0,26,'middle']},
+{n:'Mocalempa',t:'T',m:'Mapulaca',d:'Lempira',x:'Frontera con El Salvador',p:[140,462],l:[0,26,'middle']},
+{n:'La Concordia (Pasamonos)',t:'T',m:'Marcala',d:'La Paz',x:'Frontera con El Salvador',p:[245,492],l:[8,26,'end']},
+{n:'El Amatillo',t:'T',m:'Goascorán',d:'Valle',x:'Frontera con El Salvador',p:[292,528],l:[-15,4,'end']},
+{n:'Guasaule',u:'P',t:'T',m:'El Triunfo',d:'Choluteca',x:'Frontera con Nicaragua',p:[372,630],l:[15,4,'start']},
+{n:'La Fraternidad',t:'T',m:'San Marcos de Colón',d:'Choluteca',x:'Frontera con Nicaragua',p:[445,575],l:[15,4,'start']},
+{n:'Las Manos',t:'T',m:'Danlí',d:'El Paraíso',x:'Frontera con Nicaragua',p:[497,520],l:[15,4,'start']},
+{n:'Toncontín',t:'T',m:'Tegucigalpa',d:'Francisco Morazán',x:'Aduana interna, capital',g:'TGU'},
+{n:'Corinto',u:'F',t:'T',m:'Omoa',d:'Cortés',x:'Frontera con Guatemala',p:[210,222],l:[-15,4,'end']},
+{n:'Trojes',t:'T',m:'Trojes',d:'El Paraíso',x:'Frontera con Nicaragua',p:[612,478],l:[15,4,'start']},
+{n:'La Mesa',t:'T',m:'San Pedro Sula',d:'Cortés',x:'Aduana interna, zona industrial',g:'SAP'},
+{n:'Amapala',t:'M',m:'Amapala',d:'Valle',x:'Golfo de Fonseca, Pacífico',p:[305,590],l:[-15,6,'end']},
+{n:'Puerto Cortés',u:'P',t:'M',m:'Puerto Cortés',d:'Cortés',x:'Litoral Caribe, principal puerto del país',p:[268,186],l:[-15,-6,'end']},
+{n:'La Ceiba (multimodal)',t:'M',m:'La Ceiba',d:'Atlántida',x:'Litoral Caribe',p:[425,201],l:[6,-17,'middle']},
+{n:'Puerto Castilla',t:'M',m:'Trujillo',d:'Colón',x:'Litoral Caribe',p:[572,165],l:[0,-17,'middle']},
+{n:'El Henecán',t:'M',m:'San Lorenzo',d:'Valle',x:'Golfo de Fonseca, Pacífico',p:[330,570],l:[15,2,'start']},
+{n:'Tela',t:'M',m:'Tela',d:'Atlántida',x:'Litoral Caribe',p:[312,190],l:[0,-17,'middle']},
+{n:'Roatán',t:'M',m:'Roatán',d:'Islas de la Bahía',x:'Caribe insular',g:'RTB'},
+{n:'Puerto Lempira',t:'M',m:'Puerto Lempira',d:'Gracias a Dios',x:'Laguna de Caratasca, Caribe',p:[880,280],l:[0,26,'middle']},
+{n:'Toncontín',t:'A',m:'Tegucigalpa',d:'Francisco Morazán',x:'Aeropuerto internacional · TGU',g:'TGU'},
+{n:'Ramón Villeda Morales',t:'A',m:'San Pedro Sula',d:'Cortés',x:'Aeropuerto internacional · SAP',g:'SAP'},
+{n:'Golosón',t:'A',m:'La Ceiba',d:'Atlántida',x:'Aeropuerto internacional · LCE',p:[412,212],l:[13,16,'start']},
+{n:'Juan Manuel Gálvez',t:'A',m:'Roatán',d:'Islas de la Bahía',x:'Aeropuerto internacional · RTB',g:'RTB'},
+{n:'Palmerola',t:'A',m:'Comayagua',d:'Comayagua',x:'Aeropuerto internacional · XPL',p:[312,393],l:[15,4,'start']}
+];
+
+/* Horarios: solo información publicada por INM, Aduanas Honduras o SIECA (vía prensa). p = personas (Migración), c = carga (Aduanas), r = rango de personas en minutos o '24' */
+const HR={
+'El Florido':{p:'Varía: Migración ha operado 24 h en temporadas (feb.–mar. y oct. 2026)',c:'Puesto integrado: 5:00 a.m.–10:00 p.m.; la carga mantiene paso continuo',f:'INM y Aduanas, oct. 2026'},
+'Agua Caliente':{p:'6:00 a.m.–9:00 p.m., todos los días',r:[360,1260],c:'Sin dato consistente: Aduanas indica 5:00 a.m.–10:00 p.m. y el INM 6:00 a.m.–6:00 p.m. Confirmar',f:'INM, oct. 2026'},
+'El Poy':{p:'24 horas, todos los días',r:'24',n:'En julio de 2026 se reportó 6:00 a.m.–12:00 a.m.; el INM confirmó 24 h en octubre',f:'INM, oct. 2026'},
+'Mocalempa':{p:'24 horas, todos los días',r:'24',f:'INM, abr. y oct. 2026'},
+'La Concordia (Pasamonos)':{p:'6:00 a.m.–10:00 p.m., todos los días',r:[360,1320],n:'En 2025 cerraba a las 9:00 p.m.',f:'INM, oct. 2026'},
+'El Amatillo':{p:'24 horas, todos los días',r:'24',c:'Puesto integrado: 5:00 a.m.–10:00 p.m.; la carga mantiene paso continuo',f:'INM y Aduanas, oct. 2026'},
+'Guasaule':{p:'6:00 a.m.–9:00 p.m., todos los días',r:[360,1260],c:'Tránsito de carga 24 horas',f:'INM, abr., may. y oct. 2026'},
+'La Fraternidad':{p:'6:00 a.m.–10:00 p.m., todos los días',r:[360,1320],c:'Tránsito de carga 24 horas',f:'INM, abr., may. y oct. 2026'},
+'Las Manos':{p:'6:00 a.m.–10:00 p.m., todos los días',r:[360,1320],c:'5:00 a.m.–1:00 a.m. (Semana Santa 2026)',n:'En mayo de 2026 el INM indicó apertura a las 5:00 a.m.',f:'INM, oct. 2026'},
+'Trojes':{p:'7:00 a.m.–5:00 p.m. (delegación La Apertura)',r:[420,1020],n:'En mayo de 2026 el INM indicó 6:00 a.m.–6:00 p.m.',f:'INM, oct. 2026'},
+'Corinto':{p:'5:00 a.m.–10:00 p.m., todos los días',r:[300,1320],c:'5:00 a.m.–10:00 p.m., todos los días',f:'SIECA (2022), INM y Aduanas (oct. 2026)'},
+'Toncontín|T':{c:'Sin horario único: depende de los depósitos bajo su jurisdicción',f:'Aduanas Honduras'},
+'La Mesa':{c:'Sin horario único: depende de los depósitos bajo su jurisdicción',f:'Aduanas Honduras'},
+'Puerto Cortés':{c:'La terminal (OPC) opera 24 horas, los 365 días. Las oficinas de aduana no tienen horario publicado',f:'Operadora Portuaria Centroamericana'},
+'Ramón Villeda Morales':{p:'Migración 24 horas',r:'24',c:'Según el flujo de vuelos',f:'INM y Aduanas, oct. 2026'},
+'Palmerola':{p:'Migración 24 horas',r:'24',c:'Según el flujo de vuelos',f:'INM y Aduanas, oct. 2026'},
+'Toncontín|A':{p:'Migración en horario diurno (sin horas exactas publicadas)',c:'Según el flujo de vuelos',f:'INM, oct. 2026'},
+'Golosón':{c:'Según el flujo de vuelos; sin horario publicado',f:'Aduanas Honduras, oct. 2026'},
+'Juan Manuel Gálvez':{c:'Según el flujo de vuelos; sin horario publicado',f:'Aduanas Honduras, oct. 2026'}
+};
+const hrOf=r=>HR[r.n+'|'+r.t]||HR[r.n]||{c:'Sin horario publicado de forma oficial; depende de los depósitos y de la Empresa Nacional Portuaria',f:'Aduanas Honduras'};
+const nowMin=()=>{const s=new Intl.DateTimeFormat('es-HN',{timeZone:'America/Tegucigalpa',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=k=>+s.find(x=>x.type===k).value;return g('hour')*60+g('minute')};
+const isOpen=h=>{if(!h.r)return null;if(h.r==='24')return true;const m=nowMin();return m>=h.r[0]&&m<h.r[1]};
+const hrHTML=r=>{const h=hrOf(r),o=isOpen(h);
+ const st=o===null?'<span class="st na"><i></i>Sin horario fijo de atención a personas</span>':o?'<span class="st op"><i></i>Abierta ahora · personas</span>':'<span class="st cl"><i></i>Cerrada ahora · personas</span>';
+ return `<div class="hr">${st}${h.p?`<p><b>Personas (Migración):</b> ${h.p}</p>`:''}${h.c?`<p><b>Carga (Aduanas):</b> ${h.c}</p>`:''}${h.n?`<p style="color:var(--mute)">Nota: ${h.n}</p>`:''}<p class="src">Fuente: ${h.f}. Hora de Honduras.</p></div>`};
+const G={TGU:{label:'Toncontín',p:[398,455],l:[26,4,'start']},SAP:{label:'La Mesa · R. Villeda Morales',p:[256,256],l:[26,4,'start']},RTB:{label:'Roatán · J. M. Gálvez',p:[482,108],l:[0,-17,'middle']}};
+const marks=[];
+D.forEach(r=>{let m;
+  if(r.g){m=marks.find(k=>k.g===r.g);if(!m){const g=G[r.g];m={g:r.g,label:g.label,p:g.p,l:g.l,items:[]};marks.push(m)}}
+  else{m={label:r.n,p:r.p,l:r.l,items:[]};marks.push(m)}
+  m.items.push(r)});
+marks.forEach((m,k)=>{m.k=k;m.types=[...new Set(m.items.map(r=>r.t))];m.items.forEach(r=>r.mk=k)});
+const dot=(t,cx)=>`<g class="dt dt-${t}" transform="translate(${cx} 0)"><circle cx="0" r="11.5" fill="var(--${t})" stroke="#fff" stroke-width="2.5"/><use href="#i-${t}" x="-8" y="-5.5" width="16" height="11" style="color:#fff;--d:var(--${t})"/></g>`;
+document.getElementById('marks').innerHTML=marks.map(m=>{const two=m.types.length>1;
+ return `<g class="mk" id="mk${m.k}" data-k="${m.k}" transform="translate(${m.p[0]} ${m.p[1]})"><g class="sc"><circle class="halo" r="${two?30:20}" fill="var(--${m.types[0]})"/><g filter="url(#ps)">${two?dot(m.types[0],-11)+dot(m.types[1],11):dot(m.types[0],0)}</g>${m.items.some(r=>hrOf(r).r==='24')?`<g class="b24" transform="translate(${two?20:9} -12)"><rect x="-1" y="-6" width="20" height="11" rx="5.5" fill="#0d8a43" stroke="#fff" stroke-width="1.2"/><text class="h24" x="9" y="2.5" text-anchor="middle">24h</text></g>`:''}${m.items.some(r=>r.u==='F')?'<g class="bfy" transform="translate(-20 14)"><rect width="40" height="12" rx="6" fill="#13242b" stroke="#fff" stroke-width="1.2"/><text x="20" y="8.6" text-anchor="middle">FYDUCA</text></g>':''}<text class="lb" x="${m.l[0]}" y="${m.l[1]}" text-anchor="${m.l[2]}">${m.label}</text></g></g>`}).join('');
+
+const svg=document.getElementById('map'),frame=document.getElementById('frame');
+const BASE={x:0,y:58,w:1045,h:610};let vb={...BASE};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setVB(v){vb=v;svg.setAttribute('viewBox',`${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`);
+  const upp=v.w/(svg.clientWidth||1045);svg.style.setProperty('--k',Math.min(1.7,Math.max(.22,upp)));
+  svg.classList.toggle('nolab',upp>1.45);svg.classList.toggle('zoomed',v.w<BASE.w-1)}
+function clampV(v){const w=Math.min(BASE.w,Math.max(200,v.w)),h=w*BASE.h/BASE.w;
+  return{w,h,x:Math.min(BASE.x+BASE.w-w,Math.max(BASE.x,v.x)),y:Math.min(BASE.y+BASE.h-h,Math.max(BASE.y,v.y))}}
+let anim=null;
+function flyTo(t){t=clampV(t);cancelAnimationFrame(anim);if(reduce){setVB(t);return}
+  const s={...vb},t0=performance.now(),dur=900;
+  const step=now=>{let p=Math.min(1,(now-t0)/dur);p=p<.5?2*p*p:1-(-2*p+2)**2/2;
+    setVB({x:s.x+(t.x-s.x)*p,y:s.y+(t.y-s.y)*p,w:s.w+(t.w-s.w)*p,h:s.h+(t.h-s.h)*p});if(p<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step)}
+function zoomAt(f,cx,cy){const w=vb.w/f,h=w*BASE.h/BASE.w;cx??=vb.x+vb.w/2;cy??=vb.y+vb.h/2;flyTo({x:cx-w/2,y:cy-h/2,w,h})}
+const ro=new ResizeObserver(()=>setVB(vb));ro.observe(svg);
+document.getElementById('zin').onclick=()=>zoomAt(1.5);
+document.getElementById('zout').onclick=()=>zoomAt(1/1.5);
+document.getElementById('home').onclick=()=>{endTour();closeCard();flyTo(BASE)};
+
+let down=null,moved=false;
+svg.addEventListener('pointerdown',e=>{moved=false;if(vb.w>=BASE.w-1)return;down={x:e.clientX,y:e.clientY,v:{...vb},id:e.pointerId,cap:false}});
+svg.addEventListener('pointermove',e=>{if(!down)return;const upp=vb.w/svg.clientWidth,dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>6){moved=true;stopTimer();if(!down.cap){try{svg.setPointerCapture(down.id)}catch(_){}down.cap=true}}
+  if(!moved)return;
+  setVB(clampV({...down.v,x:down.v.x-dx*upp,y:down.v.y-dy*upp}))});
+svg.addEventListener('pointerup',()=>down=null);svg.addEventListener('pointercancel',()=>{down=null;moved=false});
+svg.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomAt(e.deltaY<0?1.25:.8)},{passive:false});
+
+const card=document.getElementById('card'),cbody=document.getElementById('cbody');
+function show(k,fly){
+  clearDept();
+  document.querySelectorAll('.mk.on').forEach(p=>p.classList.remove('on'));
+  const m=marks[k],el=document.getElementById('mk'+k);el.classList.add('on');el.parentNode.appendChild(el);
+  cbody.innerHTML=(TN[f]&&m.items.some(r=>r.t===f)?m.items.filter(r=>r.t===f):m.items).map(r=>`<div class="ent" style="--c:var(--${r.t})"><div class="art ${r.t}"><svg><use href="#i-${r.t}"/></svg></div><div class="info"><div class="kind">${TN[r.t]}</div><h3>${r.n}</h3><dl><dt>Municipio</dt><dd>${r.m}</dd><dt>Departamento</dt><dd>${r.d}</dd><dt>Ubicación</dt><dd>${r.x}</dd></dl>${r.u==='F'?'<div class="ua fyc"><b>Ingreso con FYDUCA</b>Puesto fronterizo integrado de la Unión Aduanera Guatemala–Honduras. Las mercancías originarias pasan con la Factura y Declaración Única Centroamericana (FYDUCA), un solo trámite en línea para los dos países.</div>':r.u==='P'?'<div class="ua"><b>Aduana periférica de la Unión Aduanera</b>Desde octubre de 2020 atiende mercancías de terceros países que entran al territorio aduanero único de Guatemala y Honduras.</div>':''}${hrHTML(r)}</div></div>`).join('');
+  card.classList.add('show');
+  if(fly){const narrow=innerWidth<=760,w=narrow?380:430,h=w*BASE.h/BASE.w;flyTo({x:m.p[0]-w*(narrow?.5:.36),y:m.p[1]-h*.55,w,h})}
+}
+function closeCard(){card.classList.remove('show');document.querySelectorAll('.mk.on').forEach(p=>p.classList.remove('on'))}
+svg.addEventListener('click',e=>{const p=e.target.closest('.mk');if(!p||moved)return;show(+p.dataset.k,true)});
+document.getElementById('cx').onclick=()=>{if(tour.classList.contains('show'))closeCard();else resetView()};
+
+let f='all';
+const CTY={GT:'Guatemala',SV:'El Salvador',NI:'Nicaragua'};
+const match=(m,v)=>v==='all'||(v==='FY'?m.items.some(r=>r.u==='F'):false)||(CTY[v]?m.items.some(r=>r.x.includes(CTY[v])):m.types.includes(v));
+function filt(v){f=v;svg.dataset.f=v;document.querySelectorAll('[data-f]:is(button)').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===v));
+  marks.forEach(m=>{const el=document.getElementById('mk'+m.k);el.classList.toggle('off',!match(m,v));
+    const its=TN[v]?m.items.filter(r=>r.t===v):m.items;const lb=el.querySelector('.lb');
+    lb.textContent=TN[v]&&its.length===1&&m.items.length>1?its[0].n:m.label;
+    const b=el.querySelector('.b24');if(b)b.style.display=its.some(r=>hrOf(r).r==='24')?'':'none'});
+  if(typeof vFilt==='function')vFilt();
+  if(VIEWS[v]||!document.querySelector('.mk.on'))flyTo(homeView())}
+const VIEWS={FY:{x:0,y:150,w:560},GT:{x:0,y:150,w:560},SV:{x:0,y:330,w:600},NI:{x:250,y:330,w:620}};
+const homeView=()=>{const Z=VIEWS[f];return Z?{...Z,h:Z.w*BASE.h/BASE.w}:BASE};
+function resetView(){clearDept();closeCard();flyTo(homeView())}
+['filters','filters2','mapbar'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt(b.dataset.f===f&&b.dataset.f!=='all'?'all':b.dataset.f);closeCard();clearDept()}}));
+
+const tour=document.getElementById('tour'),tPos=document.getElementById('tPos'),tPause=document.getElementById('tPause');
+let ti=-1,timer=null,list=[];
+function stopTimer(){clearInterval(timer);timer=null;tPause.textContent='▶'}
+function startTimer(){clearInterval(timer);timer=setInterval(()=>go(1),6000);tPause.textContent='❚❚'}
+function go(dir){if(dir>0&&ti===list.length-1&&timer){finish();return}ti=(ti+dir+list.length)%list.length;tPos.textContent=`${ti+1} de ${list.length}`;show(list[ti].k,true)}
+function startTour(){list=marks.filter(m=>match(m,f));ti=-1;frame.classList.add('touring');tour.classList.add('show');frame.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});go(1);startTimer()}
+function endTour(){stopTimer();frame.classList.remove('touring');tour.classList.remove('show')}
+
+document.getElementById('tNext').onclick=()=>{go(1);if(timer)startTimer()};
+document.getElementById('tPrev').onclick=()=>{go(-1);if(timer)startTimer()};
+tPause.onclick=()=>timer?stopTimer():startTimer();
+document.getElementById('tStop').onclick=()=>{endTour();closeCard();flyTo(BASE)};
+addEventListener('keydown',e=>{if(!tour.classList.contains('show'))return;if(e.key==='ArrowRight')document.getElementById('tNext').click();else if(e.key==='ArrowLeft')document.getElementById('tPrev').click();else if(e.key==='Escape')document.getElementById('tStop').click()});
+
+const groups=[['T','terrestres'],['M','marítimas'],['A','aéreas']];let n=0;
+document.getElementById('list').innerHTML=groups.map(([t,title])=>{const rows=D.filter(r=>r.t===t);return `<div class="grp" style="--c:var(--${t})"><header><svg><use href="#i-${t}"/></svg><h2>Aduanas ${title}</h2><b>${rows.length}</b></header>${rows.map(r=>`<button class="row" data-k="${r.mk}"><span class="k">${++n}</span><span>${r.n}<small>${r.m}, ${r.d}</small>${(()=>{const h=hrOf(r);return h.r==='24'?'<span class="hh"><b>Personas 24 h</b></span>':h.p&&h.r?`<span class="hh">Personas: ${h.p.split(',')[0]}</span>`:''})()}</span><em>${t==='A'?r.x.split('· ')[1]:r.x.startsWith('Frontera')?r.x.replace('Frontera con ',''):''}</em></button>`).join('')}</div>`}).join('');
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;filt('all');frame.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});show(+b.dataset.k,true)});
+
+/* departamentos */
+function clearDept(){svg.classList.remove('dsel');document.querySelectorAll('.dp.sel').forEach(p=>p.classList.remove('sel'))}
+const depOf=r=>r.d;
+function showDept(name,el){
+  document.querySelectorAll('.mk.on').forEach(p=>p.classList.remove('on'));
+  clearDept();svg.classList.add('dsel');el.classList.add('sel');
+  const rows=D.filter(r=>depOf(r)===name);
+  cbody.innerHTML=`<div class="dhead"><small>Departamento</small><h3>${name}</h3></div>`+(rows.length?`<div class="dlist">${rows.map(r=>`<button class="row" data-k="${r.mk}" style="--c:var(--${r.t})"><i style="background:var(--${r.t})"><svg style="--d:var(--${r.t})"><use href="#i-${r.t}"/></svg></i><span>${r.n}<small>${TN[r.t]} · ${r.m}</small></span><em>${hrOf(r).r==='24'?'24 h':''}</em></button>`).join('')}</div>`:`<p class="empty">Este departamento no tiene aduanas. Su comercio exterior sale por las aduanas de los departamentos vecinos.</p>`);
+  card.classList.add('show');
+  const bb=el.getBBox(),pad=40,narrow=innerWidth<=760;if(narrow){flyTo(BASE);return}
+  let w=Math.max(900,Math.max(bb.width+pad*2,(bb.height+pad*2)*BASE.w/BASE.h)/0.6);
+  const h=w*BASE.h/BASE.w;flyTo({x:bb.x+bb.width/2-w*0.33,y:bb.y+bb.height/2-h/2,w,h});
+}
+svg.addEventListener('click',e=>{if(moved||e.target.closest('.mk'))return;const p=e.target.closest('.dp');if(p&&!p.classList.contains('sel'))showDept(p.dataset.d,p);else if(!tour.classList.contains('show'))resetView()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cover.hidden&&!tour.classList.contains('show'))resetView()});
+cbody.addEventListener('click',e=>{const b=e.target.closest('.row');if(b)show(+b.dataset.k,true)});
+const nDep=new Set(D.map(r=>r.d)).size;document.getElementById('kDep').textContent=`${nDep} de 18`;
+
+
+/* indicador en vivo */
+function live(){const withH=D.filter(r=>hrOf(r).r);const seen=new Set();let o=0,tot=0;
+  withH.forEach(r=>{const key=r.mk+'|'+r.t;if(seen.has(key))return;seen.add(key);tot++;if(isOpen(hrOf(r)))o++});
+  document.getElementById('kOpen').innerHTML=`${o} <small>de ${tot}</small>`;
+  document.getElementById('kOpenL').textContent=`abiertas ahora para personas (hora de Honduras)`}
+live();setInterval(live,60000);
+
+/* resumen al final del recorrido */
+function finish(){stopTimer();flyTo(BASE);document.querySelectorAll('.mk.on').forEach(p=>p.classList.remove('on'));
+  const c=t=>D.filter(r=>r.t===t).length,ct=k=>D.filter(r=>r.x.includes(k)).length,h24=new Set(D.filter(r=>hrOf(r).r==='24').map(r=>r.n)).size;
+  cbody.innerHTML=`<div class="sum"><h3>Resumen de la red aduanera</h3><div class="sumg"><div style="background:var(--T)"><b>${c('T')}</b>terrestres</div><div style="background:var(--M)"><b>${c('M')}</b>marítimas</div><div style="background:var(--A)"><b>${c('A')}</b>aéreas</div></div><p><b>Fronteras terrestres:</b> Guatemala ${ct('Guatemala')} · El Salvador ${ct('El Salvador')} · Nicaragua ${ct('Nicaragua')}</p><p><b>Atención a personas 24 horas:</b> ${h24} aduanas</p><p><b>Departamentos con aduana:</b> ${nDep} de 18</p><p style="color:var(--mute);font-size:12.5px;margin-top:10px">Fuentes: SEFIN (III trim. 2025), INM y Aduanas Honduras (oct. 2026).</p></div>`;
+  card.classList.add('show');tPos.textContent='Resumen'}
+
+/* pantalla completa */
+document.getElementById('full').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():frame.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>setVB(vb),60));
+
+/* portada */
+const cover=document.getElementById('cover'),who=document.getElementById('who');
+document.getElementById('today').textContent=new Date().toLocaleDateString('es-HN',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Tegucigalpa'});
+try{const s=localStorage.getItem('aduanas-who');if(s)who.textContent=s}catch(e){}
+who.addEventListener('focus',()=>{if(who.textContent==='Escriba su nombre'){const r=document.createRange();r.selectNodeContents(who);const s=getSelection();s.removeAllRanges();s.addRange(r)}});
+who.addEventListener('input',()=>{try{localStorage.setItem('aduanas-who',who.textContent.trim())}catch(e){}});
+who.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();who.blur()}});
+const closeCover=()=>{cover.hidden=true;setVB(vb)};
+document.getElementById('cvMap').onclick=closeCover;
+document.getElementById('cvFull').onclick=()=>{closeCover();try{frame.requestFullscreen().catch(()=>{})}catch(e){}};
+document.getElementById('openCover').onclick=()=>{endTour();cover.hidden=false};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!cover.hidden)closeCover()});
+
+/* instituciones regionales */
+const INST=[
+{c:'Guatemala',f:['#4997d0','#fff','#4997d0'],adu:['SAT','Superintendencia de Administración Tributaria','Intendencia de Aduanas'],com:['MINECO','Ministerio de Economía'],san:['MAGA','Ministerio de Agricultura, Ganadería y Alimentación','Control sanitario agropecuario'],pro:['AGEXPORT','Asociación Guatemalteca de Exportadores','Gremio privado · ventanilla de exportación: VUPE']},
+{c:'El Salvador',f:['#0f47af','#fff','#0f47af'],adu:['DGA','Dirección General de Aduanas'],com:['MINEC','Ministerio de Economía'],san:['MAG','Ministerio de Agricultura y Ganadería','Sanidad animal y vegetal'],pro:['COEXPORT','Corporación de Exportadores de El Salvador','Gremio privado · oficial: PROESA · ventanilla: CIEX']},
+{c:'Honduras',hn:1,f:['#0073cf','#fff','#0073cf'],adu:['Aduanas Honduras','Administración Aduanera de Honduras','26 aduanas en 23 puntos'],com:['SDE','Secretaría de Desarrollo Económico','Ventanilla de exportación: CENTREX'],san:['SENASA','Servicio Nacional de Sanidad e Inocuidad Agroalimentaria','Certificados fitosanitarios y zoosanitarios'],pro:['ProHonduras','Promoción oficial (SDE)','Gremios: FIDE y FPX (Federación de Agroexportadores)']},
+{c:'Nicaragua',f:['#0067c6','#fff','#0067c6'],adu:['DGA','Dirección General de Servicios Aduaneros'],com:['MIFIC','Ministerio de Fomento, Industria y Comercio','Ventanilla: VUCEN'],san:['IPSA','Instituto de Protección y Sanidad Agropecuaria','Control sanitario'],pro:['Secretaría de Promoción','Secretaría de Promoción de Inversiones y Exportaciones','Antes PRONicaragua · gremio: APEN']},
+{c:'Costa Rica',f:['#002b7f','#fff','#ce1126','#fff','#002b7f'],adu:['Servicio Nacional de Aduanas','Dirección General de Aduanas','Ministerio de Hacienda'],com:['COMEX','Ministerio de Comercio Exterior'],san:['SENASA y SFE','Servicio Nacional de Salud Animal y Servicio Fitosanitario del Estado','Control animal y vegetal'],pro:['PROCOMER','Promotora del Comercio Exterior de Costa Rica','También opera la ventanilla única']},
+{c:'Panamá',f:['#fff','#d21034','#005293','#fff'],adu:['ANA','Autoridad Nacional de Aduanas'],com:['MICI','Ministerio de Comercio e Industrias'],san:['MIDA','Ministerio de Desarrollo Agropecuario','Control sanitario agropecuario'],pro:['PROPANAMA','Autoridad para la Atracción de Inversiones y la Promoción de Exportaciones','Creada por la Ley 207 de 2021']}];
+const igrid=document.getElementById('igrid');
+function drawInst(cat){igrid.innerHTML=INST.map(p=>{const v=p[cat];return `<article class="ic2${p.hn?' hn':''}"><div class="flag">${p.f.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="cty">${p.c}${p.hn?'<em>Nuestro país</em>':''}</div><div class="ac">${v[0]}</div><div class="fn">${v[1]}</div>${v[2]?`<div class="fx">${v[2]}</div>`:''}</article>`}).join('')}
+document.getElementById('itabs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;document.querySelectorAll('#itabs button').forEach(x=>x.setAttribute('aria-selected',x===b));drawInst(b.dataset.c)});
+drawInst('adu');
+document.getElementById('goInst').onclick=()=>document.getElementById('instituciones').scrollIntoView({behavior:reduce?'auto':'smooth'});
+/* tráfico animado: un solo bucle requestAnimationFrame, se pausa fuera de pantalla */
+const RT=[
+['M',[[268,186],[250,130],[300,62]],14],['M',[[312,190],[330,130],[380,64]],16],['M',[[425,201],[450,150],[482,112]],11],
+['M',[[572,165],[610,110],[700,70]],15],['M',[[880,280],[950,250],[1030,225]],13],['M',[[330,570],[300,610],[250,660]],12],
+['T',[[268,186],[262,220],[256,256]],7],['T',[[256,256],[290,330],[312,393]],10],['T',[[312,393],[360,430],[398,455]],8],
+['T',[[398,455],[400,550],[372,630]],10,'NI'],['T',[[398,455],[340,490],[292,528]],8,'SV'],['T',[[497,520],[450,480],[398,455]],8,'NI'],
+['T',[[150,215],[180,215],[210,222]],6,'GT'],['T',[[10,395],[30,398],[50,401]],6,'GT'],['T',[[612,478],[560,470],[497,520]],10,'NI'],['T',[[90,470],[115,445],[80,428]],6,'SV'],['T',[[180,505],[160,480],[140,462]],6,'SV'],
+['A',[[398,455],[300,330],[256,256]],9],['A',[[256,256],[200,150],[150,62]],8],['A',[[312,393],[520,250],[760,62]],12],
+['A',[[412,212],[440,150],[482,108]],7],['A',[[398,455],[200,500],[-20,560]],11]];
+const VART={'T': '<g transform="scale(1.25)"><g stroke="#fff" stroke-width="1.3" stroke-linejoin="round"><rect x="-17" y="-8" width="22" height="11" rx="1.2" fill="#e8590c"/><path d="M6-6h6.5l4.5 4.5V3H6z" fill="#7a2e05"/></g><path d="M-14-4.5h16M-14-1h16" stroke="#fff" stroke-width="1" opacity=".55"/><path d="M8.2-4.2h3.6l2.8 2.8H8.2z" fill="#cfe8ff"/><g fill="#1d2327" stroke="#fff" stroke-width="1"><circle cx="-12" cy="4.6" r="2.6"/><circle cx="-6.5" cy="4.6" r="2.6"/><circle cx="12" cy="4.6" r="2.6"/></g></g>', 'M': '<path d="M-24 -3h-8M-24 3h-8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M-19-6.5H9Q18-6 21 0Q18 6 9 6.5H-19z" fill="#1971c2" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><rect x="-18" y="-4.5" width="5" height="9" rx="1" fill="#fff"/><g stroke="#1971c2" stroke-width=".6"><rect x="-11" y="-4.5" width="5" height="4.2" fill="#f4b63f"/><rect x="-11" y=".3" width="5" height="4.2" fill="#e8590c"/><rect x="-5.5" y="-4.5" width="5" height="4.2" fill="#2f9e44"/><rect x="-5.5" y=".3" width="5" height="4.2" fill="#f4b63f"/><rect x="0" y="-4.5" width="5" height="4.2" fill="#e8590c"/><rect x="0" y=".3" width="5" height="4.2" fill="#2f9e44"/><rect x="5.5" y="-4.5" width="5" height="4.2" fill="#f4b63f"/><rect x="5.5" y=".3" width="5" height="4.2" fill="#e8590c"/></g>', 'A': '<path d="M19 0Q17-2.2 12-2.2H4L-4-15h-4.5L-3-2.2h-9l-4-6h-3.2L-17 0l-2.2 8.2h3.2l4-6h9L-8.5 15H-4L4 2.2h8Q17 2.2 19 0z" fill="#b5174f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M13-1h3.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>'};
+const VC={T:'#e8590c',M:'#1971c2',A:'#b5174f'};
+const vG=document.getElementById('veh');
+const VEH=RT.map(([t,p,dur],i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.innerHTML=VART[t];
+  vG.appendChild(g);return{t,p,dur:dur*1000,off:(i*1370)%(dur*1000),g,vb:g.firstChild}});
+const qb=(p,u)=>{const a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;return[a*p[0][0]+b*p[1][0]+c*p[2][0],a*p[0][1]+b*p[1][1]+c*p[2][1]]};
+const qd=(p,u)=>[2*(1-u)*(p[1][0]-p[0][0])+2*u*(p[2][0]-p[1][0]),2*(1-u)*(p[1][1]-p[0][1])+2*u*(p[2][1]-p[1][1])];
+let vOn=!reduce,vVis=true,vRaf=0,vLast=0;
+function vFrame(now){vRaf=0;
+  if(now-vLast>=33){vLast=now;const k=Math.max(.6,(parseFloat(svg.style.getPropertyValue('--k'))||1)*0.9);
+    for(const v of VEH){const u=((now+v.off)%v.dur)/v.dur,[x,y]=qb(v.p,u),[dx,dy]=qd(v.p,u);
+      const op=u<.08?u/.08:u>.92?(1-u)/.08:1;
+      let ang=0,fl=1;if(v.t==='T'){if(dx<0)fl=-1}else ang=Math.atan2(dy,dx)*57.3;
+      v.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(fl*k).toFixed(3)} ${k.toFixed(3)})`);
+      v.g.setAttribute('opacity',op.toFixed(2))}}
+  vTick()}
+function vTick(){if(vOn&&vVis&&!document.hidden&&cover.hidden&&!vRaf)vRaf=requestAnimationFrame(vFrame)}
+function vStop(){if(vRaf){cancelAnimationFrame(vRaf);vRaf=0}}
+const vIO=new IntersectionObserver(es=>{vVis=es[0].isIntersecting;vVis?vTick():vStop()});vIO.observe(svg);
+document.addEventListener('visibilitychange',()=>document.hidden?vStop():vTick());
+const vBtn=document.getElementById('vehBtn');
+function vSet(on){vOn=on;vBtn.setAttribute('aria-pressed',on);vG.style.display=on?'':'none';on?vTick():vStop()}
+vBtn.onclick=()=>vSet(!vOn);
+vSet(vOn);
+const vFilt=()=>{RT.forEach(([t,,,c],i)=>{const show=f==='all'||f===t||(CTY[f]&&c===f)||(f==='FY'&&c==='GT');VEH[i].g.style.display=show?'':'none'})};
+
+new MutationObserver(()=>cover.hidden&&vTick()).observe(cover,{attributes:true,attributeFilter:['hidden']});
+
+setVB(BASE);
+}
+</script>
+</body>
+</html>
